@@ -8,6 +8,9 @@ import java.util.Comparator;
 import java.util.List;
 
 public class ThreadRace {
+    private static int currentPlace;
+    private static final Object lock = new Object();
+
 
     public static void main(String[] args) {
         InputOutput inOut = new ConsoleInputOutput();
@@ -22,7 +25,13 @@ public class ThreadRace {
 
         }
     }
-
+    public static int getNextPlace() {
+        synchronized (lock) {
+            int nextPlace = currentPlace;
+            currentPlace++;
+            return nextPlace;
+        }
+    }
 
     public static List<ThreadParticipant> runRace(int threadsCount, int iterations) {
 
@@ -46,7 +55,7 @@ public class ThreadRace {
 
     public static List<ThreadParticipant> sortWinners(List<ThreadParticipant> participants) {
         return participants.stream().sorted(
-                Comparator.comparing(ThreadParticipant::getDuration)
+                Comparator.comparing(ThreadParticipant::getPlace)
         ).toList();
     }
 
